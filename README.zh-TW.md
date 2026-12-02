@@ -51,9 +51,9 @@
 
 無需本地安裝 Node.js，任何外部 Agent 或應用程式均可透過 HTTPS 直接發現並呼叫所願的確定性引擎：
 
-- **Remote Streamable HTTP MCP**：`https://mywishbywish.com/api/mcp`
+- **Remote Streamable HTTP MCP**：`https://mywishbywish.com/mcp`
 - **Google A2A Agent Card**：`https://mywishbywish.com/.well-known/agent.json`
-- **Google A2A JSON-RPC 端點**：`https://mywishbywish.com/api/a2a`
+- **Google A2A JSON-RPC 端點**：`https://mywishbywish.com/a2a`
 
 ---
 

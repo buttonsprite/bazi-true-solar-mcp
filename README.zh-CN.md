@@ -51,13 +51,13 @@
 
 无需本地安装 Node.js，任何外部 Agent 或应用均可通过 HTTPS 直接发现并调用所愿的确定性引擎：
 
-- **Remote Streamable HTTP MCP**：`https://mywishbywish.com/api/mcp`
+- **Remote Streamable HTTP MCP**：`https://mywishbywish.com/mcp`
 - **Google A2A Agent Card**：`https://mywishbywish.com/.well-known/agent.json`
-- **Google A2A JSON-RPC 端点**：`https://mywishbywish.com/api/a2a`
+- **Google A2A JSON-RPC 端点**：`https://mywishbywish.com/a2a`
 
 示例调用：
 ```bash
-curl -X POST https://mywishbywish.com/api/mcp \
+curl -X POST https://mywishbywish.com/mcp \
   -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"calculate_bazi_chart","arguments":{"birthDate":"1963-02-17","birthTime":"12:00"}}}'
 ```

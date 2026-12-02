@@ -51,13 +51,13 @@ Add to `claude_desktop_config.json` or `.cursor/mcp.json`:
 
 External AI agents and apps can call our hosted zero-LLM deterministic endpoints directly over HTTPS:
 
-- **Remote Streamable HTTP MCP**: `https://mywishbywish.com/api/mcp`
+- **Remote Streamable HTTP MCP**: `https://mywishbywish.com/mcp`
 - **Google A2A Agent Card**: `https://mywishbywish.com/.well-known/agent.json`
-- **Google A2A JSON-RPC Endpoint**: `https://mywishbywish.com/api/a2a`
+- **Google A2A JSON-RPC Endpoint**: `https://mywishbywish.com/a2a`
 
 Example Remote MCP call:
 ```bash
-curl -X POST https://mywishbywish.com/api/mcp \
+curl -X POST https://mywishbywish.com/mcp \
   -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"calculate_bazi_chart","arguments":{"birthDate":"1963-02-17","birthTime":"12:00"}}}'
 ```
