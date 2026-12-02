@@ -1,0 +1,40 @@
+{
+  "name": "bazi-true-solar-mcp",
+  "version": "1.0.0",
+  "description": "Zero-dependency True Solar Time (真太阳时) calculator, Chinese Shichen resolver, and BaZi Day Master synastry MCP server & library by Wish by Wish.",
+  "author": "buttonsprite <160485134+buttonsprite@users.noreply.github.com>",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://mywishbywish.com/en/tools/true-solar-time",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/buttonsprite/bazi-true-solar-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/buttonsprite/bazi-true-solar-mcp/issues"
+  },
+  "keywords": [
+    "bazi",
+    "four-pillars",
+    "true-solar-time",
+    "chinese-astrology",
+    "mcp",
+    "model-context-protocol",
+    "ai-agent",
+    "shichen",
+    "equation-of-time"
+  ],
+  "exports": {
+    ".": "./src/solar.mjs"
+  },
+  "bin": {
+    "bazi-true-solar-mcp": "./src/mcp.mjs"
+  },
+  "scripts": {
+    "start": "node ./src/mcp.mjs",
+    "test": "node --test ./test.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
