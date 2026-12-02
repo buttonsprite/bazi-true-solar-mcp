@@ -1,6 +1,6 @@
 # bazi-true-solar-mcp
 
-[English](README.md) | [简体中文](README.zh-CN.md)
+[English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md)
 
 Zero-dependency **True Solar Time (真太阳时)** calibration library and **Model Context Protocol (MCP)** server for Chinese BaZi Four Pillars (八字排盘) and Day Master compatibility.
 

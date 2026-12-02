@@ -1,6 +1,6 @@
 # bazi-true-solar-mcp
 
-[English](README.md) | [简体中文](README.zh-CN.md)
+[English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md)
 
 零依赖的**真太阳时（True Solar Time）**校准算法库与 **Model Context Protocol (MCP)** 服务，专为八字四柱排盘时辰校准与十天干日主合盘打造。
 
