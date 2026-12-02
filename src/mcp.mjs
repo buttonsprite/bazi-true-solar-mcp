@@ -1,20 +1,27 @@
 #!/usr/bin/env node
 /**
- * Minimal zero-dependency stdio MCP Server for True Solar Time & BaZi Synastry.
+ * Zero-dependency stdio MCP Server for True Solar Time, BaZi Four Pillars,
+ * Day Master Synastry, Annual Transits, Birth Year Pillars, and Guanyin 100 Oracle Lots.
  * Compatible with Claude Desktop, Cursor, Windsurf, and Antigravity.
  */
+import fs from 'node:fs';
+import { pathToFileURL } from 'node:url';
 import readline from 'node:readline';
 import {
   calculateTrueSolarTime,
   lookupDayMasterCompatibility,
-} from './solar.mjs';
+  calculateBaziChart,
+  analyzeAnnualTransit,
+  lookupBirthYearPillar,
+  drawGuanyinLot,
+} from './bazi.mjs';
 
-const SERVER_INFO = {
+export const SERVER_INFO = {
   name: 'bazi-true-solar-mcp',
-  version: '1.0.0',
+  version: '1.1.0',
 };
 
-const TOOLS = [
+export const TOOLS = [
   {
     name: 'calculate_true_solar_time',
     description:
@@ -47,6 +54,37 @@ const TOOLS = [
     },
   },
   {
+    name: 'calculate_bazi_chart',
+    description:
+      'Calculate a deterministic Chinese BaZi Four Pillars (八字四柱) chart—or Three Pillars if birth time is unknown—including Heavenly Stems, Earthly Branches, Ten Gods, Five Elements counts, and True Solar Time calibration.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        birthDate: {
+          type: 'string',
+          description: 'Birth date in YYYY-MM-DD format.',
+        },
+        birthTime: {
+          type: 'string',
+          description: 'Optional 24-hour HH:MM civil birth time. Omit for unknown-hour Three Pillars mode.',
+        },
+        longitude: {
+          type: 'number',
+          description: 'Optional birth city longitude for True Solar Time calibration.',
+        },
+        utcOffsetHours: {
+          type: 'number',
+          description: 'Optional standard winter UTC offset in hours.',
+        },
+        timezone: {
+          type: 'string',
+          description: 'Optional IANA timezone for historical DST correction.',
+        },
+      },
+      required: ['birthDate'],
+    },
+  },
+  {
     name: 'lookup_day_master_compatibility',
     description:
       'Analyze the Five-Element & Heavenly Stem relationship between two BaZi Day Masters (e.g. jia-wood and ji-earth) and return canonical bilingual synastry guide URLs.',
@@ -65,17 +103,80 @@ const TOOLS = [
       required: ['dayMasterA', 'dayMasterB'],
     },
   },
+  {
+    name: 'analyze_annual_transit',
+    description:
+      'Compute the annual BaZi transit (流年运势) GanZhi pillar and Ten God interaction for a given Day Master and target year (e.g. 2026 Bing-Wu or 2027 Ding-Wei).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        dayMaster: {
+          type: 'string',
+          description: 'Day Master stem (e.g. 甲 or jia-wood).',
+        },
+        year: {
+          type: 'integer',
+          description: 'Target Gregorian year (1900–2100, defaults to 2026).',
+        },
+      },
+      required: ['dayMaster'],
+    },
+  },
+  {
+    name: 'lookup_birth_year_pillar',
+    description:
+      'Look up a Chinese birth year GanZhi pillar, Five Element, Zodiac animal, NaYin element, and 2027 Tai Sui status.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        year: {
+          type: 'integer',
+          description: 'Birth year (1900–2100, e.g. 1995).',
+        },
+      },
+      required: ['year'],
+    },
+  },
+  {
+    name: 'draw_guanyin_lot',
+    description:
+      'Draw a random Guanyin 100 Oracle Lot (观音灵签 / Kau Cim) or look up a specific lot number (1–100) with authentic Chinese poem, fortune grade, and bilingual meaning.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        lotNumber: {
+          type: 'integer',
+          description: 'Optional lot number from 1 to 100. Omit to draw a random lot.',
+        },
+      },
+    },
+  },
 ];
 
-function send(message) {
-  process.stdout.write(`${JSON.stringify(message)}\n`);
+export function executeTool(toolName, args = {}) {
+  switch (toolName) {
+    case 'calculate_true_solar_time':
+      return calculateTrueSolarTime(args);
+    case 'calculate_bazi_chart':
+      return calculateBaziChart(args);
+    case 'lookup_day_master_compatibility':
+      return lookupDayMasterCompatibility(args.dayMasterA, args.dayMasterB);
+    case 'analyze_annual_transit':
+      return analyzeAnnualTransit(args);
+    case 'lookup_birth_year_pillar':
+      return lookupBirthYearPillar(args);
+    case 'draw_guanyin_lot':
+      return drawGuanyinLot(args);
+    default:
+      throw new Error(`Unknown tool: ${toolName}`);
+  }
 }
 
-function handleRequest(req) {
-  const { id, method, params } = req;
+export function handleJsonRpc(req) {
+  const { id, method, params } = req || {};
 
   if (method === 'initialize') {
-    return send({
+    return {
       jsonrpc: '2.0',
       id,
       result: {
@@ -83,72 +184,83 @@ function handleRequest(req) {
         serverInfo: SERVER_INFO,
         capabilities: { tools: {} },
       },
-    });
+    };
   }
 
   if (method === 'notifications/initialized') {
-    return;
+    return null;
   }
 
   if (method === 'tools/list') {
-    return send({
+    return {
       jsonrpc: '2.0',
       id,
       result: { tools: TOOLS },
-    });
+    };
   }
 
   if (method === 'tools/call') {
     const toolName = params?.name;
     const args = params?.arguments || {};
     try {
-      let data;
-      if (toolName === 'calculate_true_solar_time') {
-        data = calculateTrueSolarTime(args);
-      } else if (toolName === 'lookup_day_master_compatibility') {
-        data = lookupDayMasterCompatibility(args.dayMasterA, args.dayMasterB);
-      } else {
-        throw new Error(`Unknown tool: ${toolName}`);
-      }
-      return send({
+      const data = executeTool(toolName, args);
+      return {
         jsonrpc: '2.0',
         id,
         result: {
           content: [{ type: 'text', text: JSON.stringify(data, null, 2) }],
         },
-      });
+      };
     } catch (err) {
-      return send({
+      return {
         jsonrpc: '2.0',
         id,
         result: {
           isError: true,
           content: [{ type: 'text', text: String(err?.message || err) }],
         },
-      });
+      };
     }
   }
 
   if (id !== undefined) {
-    send({
+    return {
       jsonrpc: '2.0',
       id,
       error: { code: -32601, message: `Method not found: ${method}` },
-    });
+    };
+  }
+  return null;
+}
+
+// Run stdio transport only when invoked directly as a CLI script (handles npx symlinks)
+let isDirectRun = false;
+if (typeof process !== 'undefined' && process.argv[1]) {
+  try {
+    isDirectRun = pathToFileURL(fs.realpathSync(process.argv[1])).href === import.meta.url;
+  } catch {
+    isDirectRun = false;
   }
 }
 
-const rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
-rl.on('line', (line) => {
-  const trimmed = line.trim();
-  if (!trimmed) return;
-  try {
-    handleRequest(JSON.parse(trimmed));
-  } catch (err) {
-    send({
-      jsonrpc: '2.0',
-      id: null,
-      error: { code: -32700, message: `Parse error: ${String(err?.message || err)}` },
-    });
-  }
-});
+if (isDirectRun) {
+  const rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
+  rl.on('line', (line) => {
+    const trimmed = line.trim();
+    if (!trimmed) return;
+    try {
+      const response = handleJsonRpc(JSON.parse(trimmed));
+      if (response) {
+        process.stdout.write(`${JSON.stringify(response)}\n`);
+      }
+    } catch (err) {
+      process.stdout.write(
+        `${JSON.stringify({
+          jsonrpc: '2.0',
+          id: null,
+          error: { code: -32700, message: `Parse error: ${String(err?.message || err)}` },
+        })}\n`
+      );
+    }
+  });
+}

@@ -6,7 +6,11 @@ import { fileURLToPath } from 'node:url';
 import {
   calculateTrueSolarTime,
   lookupDayMasterCompatibility,
-} from './src/solar.mjs';
+  calculateBaziChart,
+  analyzeAnnualTransit,
+  lookupBirthYearPillar,
+  drawGuanyinLot,
+} from './src/bazi.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -25,6 +29,36 @@ test('calculateTrueSolarTime calibrates Chengdu longitude & 1990 China DST', () 
   assert.match(res.trueSolarTime, /^11:\d{2}$/);
 });
 
+test('calculateBaziChart matches verified Four Pillars reference charts', () => {
+  const cases = [
+    { birthDate: '1963-02-17', birthTime: '12:00', expected: ['癸卯', '甲寅', '辛卯', '甲午'] },
+    { birthDate: '1989-12-13', birthTime: '08:00', expected: ['己巳', '丙子', '丁未', '甲辰'] },
+    { birthDate: '2026-06-21', birthTime: '12:00', expected: ['丙午', '甲午', '丙寅', '甲午'] },
+    { birthDate: '2000-01-01', birthTime: '12:00', expected: ['己卯', '丙子', '戊午', '戊午'] },
+    { birthDate: '1990-07-15', birthTime: '11:00', expected: ['庚午', '癸未', '辛巳', '甲午'] },
+  ];
+  for (const c of cases) {
+    const res = calculateBaziChart({ birthDate: c.birthDate, birthTime: c.birthTime });
+    assert.deepEqual(
+      [
+        res.pillars.year.ganZhi,
+        res.pillars.month.ganZhi,
+        res.pillars.day.ganZhi,
+        res.pillars.hour.ganZhi,
+      ],
+      c.expected,
+      `Mismatch for ${c.birthDate} ${c.birthTime}`
+    );
+  }
+});
+
+test('calculateBaziChart supports unknown birth time three-pillars mode', () => {
+  const res = calculateBaziChart({ birthDate: '1995-05-12' });
+  assert.equal(res.mode, 'three_pillars_unknown_hour');
+  assert.equal(res.pillars.hour, null);
+  assert.equal(res.pillars.year.ganZhi, '乙亥');
+});
+
 test('lookupDayMasterCompatibility detects Jia-Ji Five Combination', () => {
   const res = lookupDayMasterCompatibility('甲', '己');
   assert.equal(res.canonicalSlug, 'jia-wood-and-ji-earth');
@@ -32,7 +66,41 @@ test('lookupDayMasterCompatibility detects Jia-Ji Five Combination', () => {
   assert.match(res.guideUrlEn, /mywishbywish\.com\/en\/almanac\/compatibility\/jia-wood-and-ji-earth/);
 });
 
-test('MCP stdio server responds to initialize, tools/list, and tools/call', async () => {
+test('analyzeAnnualTransit computes 2026 Bing-Wu and 2027 Ding-Wei transits', () => {
+  const r2026 = analyzeAnnualTransit({ dayMaster: 'jia-wood', year: 2026 });
+  assert.equal(r2026.annualPillar.ganZhi, '丙午');
+  assert.equal(r2026.annualTenGod.code, 'shi_shen');
+  assert.match(r2026.canonicalUrls.annualGuideEn, /2026-bing-wu\/jia-wood/);
+
+  const r2027 = analyzeAnnualTransit({ dayMaster: '癸', year: 2027 });
+  assert.equal(r2027.annualPillar.ganZhi, '丁未');
+  assert.equal(r2027.annualTenGod.code, 'pian_cai');
+});
+
+test('lookupBirthYearPillar resolves 1995 Wood Pig and 2027 Tai Sui', () => {
+  const r1995 = lookupBirthYearPillar({ year: 1995 });
+  assert.equal(r1995.ganZhi, '乙亥');
+  assert.equal(r1995.animalEn, 'Pig');
+  assert.match(r1995.canonicalUrls.birthYearGuideEn, /1995-wood-pig/);
+
+  const r1991 = lookupBirthYearPillar({ year: 1991 });
+  assert.equal(r1991.ganZhi, '辛未');
+  assert.match(r1991.taiSui2027.statusZh, /值太岁/);
+});
+
+test('drawGuanyinLot supports lookup and random draw', () => {
+  const lot1 = drawGuanyinLot({ lotNumber: 1 });
+  assert.equal(lot1.lotNumber, 1);
+  assert.equal(lot1.drawMode, 'lookup');
+  assert.ok(lot1.poemZh.length > 5);
+  assert.match(lot1.canonicalUrls.lotDetailEn, /oracle\/lot\/1$/);
+
+  const randomLot = drawGuanyinLot();
+  assert.equal(randomLot.drawMode, 'random_draw');
+  assert.ok(randomLot.lotNumber >= 1 && randomLot.lotNumber <= 100);
+});
+
+test('MCP stdio server responds to initialize, tools/list (6 tools), and tools/call', async () => {
   const child = spawn(process.execPath, [path.join(__dirname, 'src/mcp.mjs')], {
     stdio: ['pipe', 'pipe', 'pipe'],
   });
@@ -57,12 +125,9 @@ test('MCP stdio server responds to initialize, tools/list, and tools/call', asyn
       id: 3,
       method: 'tools/call',
       params: {
-        name: 'calculate_true_solar_time',
+        name: 'calculate_bazi_chart',
         arguments: {
-          longitude: 116.4074,
-          utcOffsetHours: 8,
-          timezone: 'Asia/Shanghai',
-          birthDate: '2026-06-21',
+          birthDate: '1963-02-17',
           birthTime: '12:00',
         },
       },
@@ -78,7 +143,7 @@ test('MCP stdio server responds to initialize, tools/list, and tools/call', asyn
 
   assert.equal(responses.length, 3);
   assert.equal(responses[0].result.serverInfo.name, 'bazi-true-solar-mcp');
-  assert.equal(responses[1].result.tools.length, 2);
+  assert.equal(responses[1].result.tools.length, 6);
   const parsed = JSON.parse(responses[2].result.content[0].text);
-  assert.equal(parsed.shichen.branch, '午');
+  assert.equal(parsed.pillars.day.ganZhi, '辛卯');
 });

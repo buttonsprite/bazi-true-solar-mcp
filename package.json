@@ -1,7 +1,7 @@
 {
   "name": "bazi-true-solar-mcp",
-  "version": "1.0.0",
-  "description": "Zero-dependency True Solar Time (真太阳时) calculator, Chinese Shichen resolver, and BaZi Day Master synastry MCP server & library by Wish by Wish.",
+  "version": "1.1.0",
+  "description": "Zero-dependency True Solar Time (真太阳时), BaZi Four Pillars (八字排盘), Day Master synastry, Annual Transit & Guanyin Oracle MCP server and library by Wish by Wish.",
   "author": "buttonsprite <160485134+buttonsprite@users.noreply.github.com>",
   "type": "module",
   "license": "MIT",
@@ -25,7 +25,9 @@
     "equation-of-time"
   ],
   "exports": {
-    ".": "./src/solar.mjs"
+    ".": "./src/bazi.mjs",
+    "./solar": "./src/solar.mjs",
+    "./mcp": "./src/mcp.mjs"
   },
   "bin": {
     "bazi-true-solar-mcp": "./src/mcp.mjs"

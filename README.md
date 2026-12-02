@@ -2,15 +2,15 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md)
 
-Zero-dependency **True Solar Time (真太阳时)** calibration library and **Model Context Protocol (MCP)** server for Chinese BaZi Four Pillars (八字排盘) and Day Master compatibility.
+Zero-dependency **True Solar Time (真太阳时)**, **Chinese BaZi Four Pillars (八字排盘)**, **Day Master Synastry**, **Annual Transit**, and **Guanyin 100 Oracle Lots** library + **MCP & A2A server**.
 
 Built and maintained by **[Wish by Wish (所愿)](https://mywishbywish.com)** — a modern bilingual Eastern metaphysics platform.
 
 ---
 
-## Why True Solar Time Matters
+## Why True Solar Time & Deterministic BaZi Matter
 
-Standard time zones use a single reference meridian (e.g. `120°E` across all of China), and many regions observe historical Daylight Saving Time (including mainland China 1986–1991, US, Europe, and Australia). Without calibrating city longitude, the astronomical **Equation of Time**, and historical DST, BaZi Hour Pillars (and late-night Day Pillars) frequently shift into the wrong 2-hour Shichen (时辰).
+Standard time zones use a single reference meridian (e.g. `120°E` across all of China), and many regions observe historical Daylight Saving Time (including mainland China 1986–1991, US, Europe, and Australia). LLMs frequently hallucinate solar math and Chinese stem-branch calendars; this package provides **100% deterministic, zero-dependency calculations** for AI agents and web apps.
 
 Try the interactive web tools online:
 - **[True Solar Time Calculator (450+ Cities)](https://mywishbywish.com/en/tools/true-solar-time)** | **[真太阳时换算器](https://mywishbywish.com/zh/tools/true-solar-time)**
@@ -21,9 +21,20 @@ Try the interactive web tools online:
 
 ---
 
-## Quick Start (MCP Server for Claude Desktop / Cursor / Windsurf)
+## 6 Built-In MCP Tools
 
-Add this to your MCP configuration (`claude_desktop_config.json` or `.cursor/mcp.json`):
+1. **`calculate_true_solar_time`** — Calibrates civil clock birth time to astronomical True Solar Time (`dayOffset`, Shichen branch, longitude offset, Equation of Time, historical DST).
+2. **`calculate_bazi_chart`** — Computes full Four Pillars (or Three Pillars when birth hour is unknown), Ten Gods, Five-Element counts, missing elements, and optional True Solar Time calibration.
+3. **`lookup_day_master_compatibility`** — Evaluates Heavenly Stem Five Combinations (天干五合) & Five-Element synastry between any two Day Masters.
+4. **`analyze_annual_transit`** — Computes annual BaZi transit (流年运势, e.g. 2026 Bing-Wu / 2027 Ding-Wei) and Ten God dynamics for any Day Master.
+5. **`lookup_birth_year_pillar`** — Resolves any birth year (1900–2100) into GanZhi, Five Element, Zodiac animal, NaYin, and 2027 Tai Sui status.
+6. **`draw_guanyin_lot`** — Draws a random Guanyin 100 Oracle Lot (观音灵签 / Kau Cim) or looks up lot `1–100` with authentic Chinese poem, grade, and bilingual meaning.
+
+---
+
+## Option 1: Local Stdio MCP (Claude Desktop / Cursor / Windsurf)
+
+Add to `claude_desktop_config.json` or `.cursor/mcp.json`:
 
 ```json
 {
@@ -36,9 +47,20 @@ Add this to your MCP configuration (`claude_desktop_config.json` or `.cursor/mcp
 }
 ```
 
-### Exposed MCP Tools
-1. `calculate_true_solar_time` — Returns calibrated True Solar Time, `dayOffset`, Chinese Shichen (子丑寅卯…), longitude offset, Equation of Time, and historical DST correction.
-2. `lookup_day_master_compatibility` — Evaluates Heavenly Stem Five Combinations (天干五合) & Five-Element dynamics between any two Day Masters, with canonical bilingual reference URLs.
+## Option 2: Zero-Install Remote MCP & A2A (Agent-to-Agent)
+
+External AI agents and apps can call our hosted zero-LLM deterministic endpoints directly over HTTPS:
+
+- **Remote Streamable HTTP MCP**: `https://mywishbywish.com/api/mcp`
+- **Google A2A Agent Card**: `https://mywishbywish.com/.well-known/agent.json`
+- **Google A2A JSON-RPC Endpoint**: `https://mywishbywish.com/api/a2a`
+
+Example Remote MCP call:
+```bash
+curl -X POST https://mywishbywish.com/api/mcp \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"calculate_bazi_chart","arguments":{"birthDate":"1963-02-17","birthTime":"12:00"}}}'
+```
 
 ---
 
@@ -51,23 +73,24 @@ npm install github:buttonsprite/bazi-true-solar-mcp
 ```js
 import {
   calculateTrueSolarTime,
+  calculateBaziChart,
   lookupDayMasterCompatibility,
+  analyzeAnnualTransit,
+  lookupBirthYearPillar,
+  drawGuanyinLot,
 } from 'bazi-true-solar-mcp';
 
-const solar = calculateTrueSolarTime({
+const chart = calculateBaziChart({
+  birthDate: '1990-07-15',
+  birthTime: '13:30',
   longitude: 104.0668,
   utcOffsetHours: 8,
   timezone: 'Asia/Shanghai',
-  birthDate: '1990-07-15', // China historical DST!
-  birthTime: '13:30',
 });
+console.log(chart.pillars.day.ganZhi, chart.pillars.hour.ganZhi);
 
-console.log(solar);
-// => { trueSolarTime: '11:20', shichen: { branch: '午', pinyin: 'Wu', ... }, dstApplied: true, ... }
-
-const pair = lookupDayMasterCompatibility('甲', '己');
-console.log(pair.relation);
-// => 'Five Combination (天干五合)'
+const lot = drawGuanyinLot({ lotNumber: 1 });
+console.log(lot.titleEn, lot.gradeEn);
 ```
 
 ## Development & Tests
