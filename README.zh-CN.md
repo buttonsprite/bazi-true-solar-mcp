@@ -21,6 +21,7 @@
 | **本地零依赖开源代码（`src/`）** | 真太阳时校准、四柱排盘等本地即可确定性计算的算法，直接开放源码供审计、嵌入项目或离线 stdio MCP 运行 | 零依赖 · MIT 协议 · `npx -y github:buttonsprite/bazi-true-solar-mcp` |
 | **云端 Google A2A Agent** | 供外部多 Agent 系统、AI 伴侣/社交/工具产品通过 HTTPS 自动发现并委派排盘、合盘与求签任务 | Agent Card：`https://mywishbywish.com/.well-known/agent.json`<br/>JSON-RPC：`https://mywishbywish.com/a2a` |
 | **云端 Remote MCP（HTTP）** | 无需本地装 Node.js，填一个 URL 即可在 Claude / Cursor / Dify / Coze 里直连 | `https://mywishbywish.com/mcp` |
+| **账户同步与玄真大师 AI（可选令牌）** | 将外部 Agent 的排盘、灵签与对话自动沉淀到你的所愿账户，并按账户额度直连玄真大师 | 在 **[mywishbywish.com/zh/agents](https://mywishbywish.com/zh/agents)** 生成令牌（`Authorization: Bearer wbw_pat_...`） |
 
 ---
 
@@ -38,16 +39,20 @@
 
 ---
 
-## 内置 6 大确定性工具（本地 MCP / 云端 MCP / A2A 通用）
+## 内置 8 大 Agent 技能（7 项零消耗免费工具 + 账户授权玄真大师 AI）
 
-| 工具 / Skill ID | 功能说明 |
-| :--- | :--- |
-| `calculate_true_solar_time` | 真太阳时换算（经度差 + 均时差 + 历史夏令时 + 十二时辰与跨日偏移） |
-| `calculate_bazi_chart` | 完整八字四柱排盘（支持未知时辰三柱模式），返回干支、十神、五行分布与缺行提示 |
-| `lookup_day_master_compatibility` | 双人十天干日主合盘（天干五合 / 五行生克 + 双语指南链接） |
-| `analyze_annual_transit` | 流年运势速查（如 2026 丙午 / 2027 丁未）与日主十神关系 |
-| `lookup_birth_year_pillar` | 1900–2100 出生年份干支、五行、生肖、纳音与 2027 犯太岁状态 |
-| `draw_guanyin_lot` | 观音百签随机抽签或按签号（1–100）查签诗、吉凶与双语解签核心义 |
+| 工具 / Skill ID | 权限与成本 | 功能说明 |
+| :--- | :--- | :--- |
+| `calculate_true_solar_time` | 免费 · 0 消耗 | 真太阳时换算（经度差 + 均时差 + 历史夏令时 + 十二时辰与跨日偏移） |
+| `calculate_bazi_chart` | 免费 · 0 消耗 | 完整八字四柱排盘（支持未知时辰三柱模式），返回干支、十神、五行分布与缺行提示 |
+| `lookup_day_master_compatibility` | 免费 · 0 消耗 | 双人十天干日主合盘，或传入双方生辰（`birthDateA` + `birthDateB`）做完整双盘合参 |
+| `analyze_annual_transit` | 免费 · 0 消耗 | 流年运势速查（如 2026 丙午 / 2027 丁未）与日主十神关系 |
+| `lookup_birth_year_pillar` | 免费 · 0 消耗 | 1900–2100 出生年份干支、五行、生肖、纳音与 2027 犯太岁状态 |
+| `draw_guanyin_lot` | 免费 · 0 消耗 | 观音百签随机抽签或按签号（1–100）查签诗、吉凶与双语解签核心义 |
+| `prepare_deep_reading_handoff` | 免费 · 付费预填 | 生成可认领的预填承接链接（`?handoff=hf_...`），引导至主站付费详批（`$2.99/$3.99`）或问大师 |
+| `consult_master_xuanzhen` | 云端 · 令牌授权 | 携带个人令牌直连玄真大师 AI（走账户真实追问额度、命盘与三层记忆；匿名零消耗并返回引导链） |
+
+> **账户自动同步**：在 **[mywishbywish.com/zh/agents](https://mywishbywish.com/zh/agents)** 生成个人 Agent 令牌并在请求头传入 `Authorization: Bearer wbw_pat_...`，外部 Agent 调用的所有命盘档案、灵签与对话都会实时写入你的所愿账户；匿名调用也会返回可认领的 `?handoff=hf_...` 链接，登录后自动归档。
 
 ---
 

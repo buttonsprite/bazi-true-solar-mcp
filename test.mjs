@@ -10,6 +10,7 @@ import {
   analyzeAnnualTransit,
   lookupBirthYearPillar,
   drawGuanyinLot,
+  prepareDeepReadingHandoff,
 } from './src/bazi.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -100,7 +101,21 @@ test('drawGuanyinLot supports lookup and random draw', () => {
   assert.ok(randomLot.lotNumber >= 1 && randomLot.lotNumber <= 100);
 });
 
-test('MCP stdio server responds to initialize, tools/list (6 tools), and tools/call', async () => {
+test('prepareDeepReadingHandoff returns prefilled bilingual handoff URLs', () => {
+  const handoff = prepareDeepReadingHandoff({
+    intent: 'bazi_deep',
+    birthDate: '1990-07-15',
+    birthTime: '13:30',
+    question: 'Career rhythm',
+  });
+  assert.equal(handoff.productCode, 'bazi_deep');
+  assert.equal(handoff.priceUsd, 3.99);
+  assert.equal(handoff.requiresWebCheckout, true);
+  assert.match(handoff.prefilledUrlEn, /birthDate=1990-07-15/);
+  assert.match(handoff.prefilledUrlEn, /utm_source=mcp/);
+});
+
+test('MCP stdio server responds to initialize, tools/list (7 tools), and tools/call', async () => {
   const child = spawn(process.execPath, [path.join(__dirname, 'src/mcp.mjs')], {
     stdio: ['pipe', 'pipe', 'pipe'],
   });
@@ -143,7 +158,7 @@ test('MCP stdio server responds to initialize, tools/list (6 tools), and tools/c
 
   assert.equal(responses.length, 3);
   assert.equal(responses[0].result.serverInfo.name, 'bazi-true-solar-mcp');
-  assert.equal(responses[1].result.tools.length, 6);
+  assert.equal(responses[1].result.tools.length, 7);
   const parsed = JSON.parse(responses[2].result.content[0].text);
   assert.equal(parsed.pillars.day.ganZhi, '辛卯');
 });

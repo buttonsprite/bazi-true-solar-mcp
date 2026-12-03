@@ -14,11 +14,12 @@ import {
   analyzeAnnualTransit,
   lookupBirthYearPillar,
   drawGuanyinLot,
+  prepareDeepReadingHandoff,
 } from './bazi.mjs';
 
 export const SERVER_INFO = {
   name: 'bazi-true-solar-mcp',
-  version: '1.1.0',
+  version: '2.0.0',
 };
 
 export const TOOLS = [
@@ -151,6 +152,27 @@ export const TOOLS = [
       },
     },
   },
+  {
+    name: 'prepare_deep_reading_handoff',
+    description:
+      'Generate a prefilled Agent-to-Web handoff URL for paid LLM deep readings ($3.99 Natal & 30-Year Master Volume, $2.99 Twelve Solar-Term Annual Almanac, $3.99 Two-Person Synastry) or Master Xuanzhen AI consultation on mywishbywish.com.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        intent: {
+          type: 'string',
+          enum: ['bazi_deep', 'bazi_annual', 'compat_deep', 'consult'],
+          description: 'Target paid dossier or Master Xuanzhen consultation intent.',
+        },
+        birthDate: { type: 'string', description: 'Optional birth date (YYYY-MM-DD).' },
+        birthTime: { type: 'string', description: 'Optional birth time (HH:MM).' },
+        gender: { type: 'string', enum: ['female', 'male'], description: 'Optional gender.' },
+        name: { type: 'string', description: 'Optional person name.' },
+        question: { type: 'string', description: 'Optional specific question.' },
+      },
+      required: ['intent'],
+    },
+  },
 ];
 
 export function executeTool(toolName, args = {}) {
@@ -167,6 +189,8 @@ export function executeTool(toolName, args = {}) {
       return lookupBirthYearPillar(args);
     case 'draw_guanyin_lot':
       return drawGuanyinLot(args);
+    case 'prepare_deep_reading_handoff':
+      return prepareDeepReadingHandoff(args);
     default:
       throw new Error(`Unknown tool: ${toolName}`);
   }

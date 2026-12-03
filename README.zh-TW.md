@@ -38,14 +38,18 @@
 
 ---
 
-## 內建 6 大確定性工具
+## 內建 8 大 Agent 技能（7 項零消耗免費工具 + 帳戶授權玄真大師 AI）
 
 1. **`calculate_true_solar_time`** — 真太陽時校準（經度差 + 均時差 + 歷史日光節約時間 + 十二時辰）。
 2. **`calculate_bazi_chart`** — 完整八字四柱排盤（支援未知時辰三柱模式）、十神、五行分佈與缺行提示。
-3. **`lookup_day_master_compatibility`** — 雙人十天干日主合盤（天干五合／五行生剋）。
+3. **`lookup_day_master_compatibility`** — 雙人十天干日主合盤或雙人生辰完整合參。
 4. **`analyze_annual_transit`** — 流年運勢速查（2026 丙午／2027 丁未）與日主十神關係。
 5. **`lookup_birth_year_pillar`** — 出生年份干支、五行、生肖、納音與 2027 犯太歲狀態。
 6. **`draw_guanyin_lot`** — 觀音百籤隨機抽籤或按籤號（1–100）查籤詩與雙語核心解義。
+7. **`prepare_deep_reading_handoff`** — 生成預填承接連結（`?handoff=hf_...`），導流至主站付費詳批（`$2.99/$3.99`）或問大師，登入後自動歸檔。
+8. **`consult_master_xuanzhen`**（雲端令牌授權）— 攜帶個人令牌直連玄真大師 AI（使用帳戶真實額度與三層記憶；匿名零消耗並回傳導引連結）。
+
+> **帳戶自動同步**：前往 **[mywishbywish.com/zh-hant/agents](https://mywishbywish.com/zh-hant/agents)** 生成個人 Agent 令牌（`Authorization: Bearer wbw_pat_...`），外部 Agent 呼叫的命盤、靈籤與對話都會自動寫入你的所願帳戶。
 
 ---
 

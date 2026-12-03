@@ -20,6 +20,7 @@
 | **Local Open-Source Engine (`src/`)** | Auditing the math, embedding in your own app, or running offline via Node.js / stdio MCP | Zero dependencies · MIT License · `npx -y github:buttonsprite/bazi-true-solar-mcp` |
 | **Hosted Google A2A Agent** | External AI agents & multi-agent workflows discovering and delegating BaZi/Oracle tasks over HTTPS | Agent Card: `https://mywishbywish.com/.well-known/agent.json`<br/>JSON-RPC: `https://mywishbywish.com/a2a` |
 | **Hosted Remote MCP (HTTP)** | Connecting Claude, Cursor, Dify, or Coze with a single URL—no local Node.js install | `https://mywishbywish.com/mcp` |
+| **Account Sync & Master AI (Optional Bearer)** | Automatically saving A2A/MCP profiles, readings & chats into your Wish by Wish account, plus live Master Xuanzhen AI | Generate token at **[mywishbywish.com/en/agents](https://mywishbywish.com/en/agents)** (`Authorization: Bearer wbw_pat_...`) |
 
 ---
 
@@ -37,16 +38,20 @@ Ask a raw LLM for the BaZi chart of someone born **`1990-07-15 13:30` in Chengdu
 
 ---
 
-## 6 Deterministic Tools (Available via Local MCP, Remote MCP & A2A)
+## 8 Agent Skills (7 Free Deterministic Tools + Authenticated Master AI)
 
-| Tool / Skill ID | What It Computes |
-| :--- | :--- |
-| `calculate_true_solar_time` | True Solar Time, `dayOffset`, Shichen (子丑寅卯…), longitude offset, Equation of Time, and historical DST |
-| `calculate_bazi_chart` | Full Four Pillars (or unknown-hour Three Pillars), Ten Gods, Five-Element counts, missing elements & solar calibration |
-| `lookup_day_master_compatibility` | Heavenly Stem Five Combinations (天干五合) & Five-Element synastry between any two Day Masters |
-| `analyze_annual_transit` | Annual BaZi transit (e.g. 2026 Bing-Wu / 2027 Ding-Wei) and Ten God dynamics for any Day Master |
-| `lookup_birth_year_pillar` | Birth year (1900–2100) GanZhi, Five Element, Zodiac animal, NaYin & 2027 Tai Sui status |
-| `draw_guanyin_lot` | Random draw or lookup (`1–100`) of authentic Guanyin Oracle Lots (观音灵签 / Kau Cim) with bilingual poems |
+| Tool / Skill ID | Tier | What It Computes |
+| :--- | :--- | :--- |
+| `calculate_true_solar_time` | Free · 0 LLM | True Solar Time, `dayOffset`, Shichen (子丑寅卯…), longitude offset, Equation of Time, and historical DST |
+| `calculate_bazi_chart` | Free · 0 LLM | Full Four Pillars (or unknown-hour Three Pillars), Ten Gods, Five-Element counts, missing elements & solar calibration |
+| `lookup_day_master_compatibility` | Free · 0 LLM | Day Master synastry OR full two-person Four Pillars compatibility (`birthDateA` + `birthDateB`) |
+| `analyze_annual_transit` | Free · 0 LLM | Annual BaZi transit (e.g. 2026 Bing-Wu / 2027 Ding-Wei) and Ten God dynamics for any Day Master |
+| `lookup_birth_year_pillar` | Free · 0 LLM | Birth year (1900–2100) GanZhi, Five Element, Zodiac animal, NaYin & 2027 Tai Sui status |
+| `draw_guanyin_lot` | Free · 0 LLM | Random draw or lookup (`1–100`) of authentic Guanyin Oracle Lots (观音灵签 / Kau Cim) with bilingual poems |
+| `prepare_deep_reading_handoff` | Free · Web Handoff | Generates an account-claimable prefilled URL (`?handoff=hf_...`) for paid deep dossiers (`$2.99` / `$3.99`) or Consult |
+| `consult_master_xuanzhen` | Hosted · Bearer Auth | Live Master Xuanzhen AI turn using your account quota, saved profiles & 3-scope long-term memory (returns handoff if unauthenticated) |
+
+> **Account Sync**: Pass `Authorization: Bearer wbw_pat_...` (generated at [mywishbywish.com/en/agents](https://mywishbywish.com/en/agents)) on `/a2a` or `/mcp` to automatically record birth profiles, readings, and multi-turn conversations into your Wish by Wish account. Anonymous calls also return a claimable `?handoff=hf_...` link that syncs automatically upon sign-in.
 
 ---
 

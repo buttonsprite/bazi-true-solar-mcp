@@ -442,3 +442,82 @@ export function drawGuanyinLot({ lotNumber } = {}) {
     },
   };
 }
+
+const HANDOFF_PRODUCTS = {
+  bazi_deep: {
+    sku: 'bazi_deep',
+    titleEn: 'Natal Chart & 30-Year Luck Pillars Master Volume',
+    titleZh: '本命格局与三十年大运全书',
+    priceUsd: 3.99,
+    bonusFollowUps: 5,
+    webPath: '/bazi',
+  },
+  bazi_annual: {
+    sku: 'bazi_annual',
+    titleEn: 'Twelve Solar-Term Annual Almanac (2026–2028)',
+    titleZh: '流年十二节气历（2026–2028）',
+    priceUsd: 2.99,
+    bonusFollowUps: 5,
+    webPath: '/bazi',
+  },
+  compat_deep: {
+    sku: 'compat_deep',
+    titleEn: 'Two-Person Synastry & 3-Year Timing Dossier',
+    titleZh: '双人合盘详批与未来三年同步窗口',
+    priceUsd: 3.99,
+    bonusFollowUps: 5,
+    webPath: '/compatibility',
+  },
+  consult: {
+    sku: 'consult',
+    titleEn: 'Master Xuanzhen AI Consultation (3 free turns on sign-in, or $19.90/mo)',
+    titleZh: '玄真大师深度问答（登录送 3 次追问 / 畅聊月卡 $19.90）',
+    priceUsd: 0,
+    bonusFollowUps: 3,
+    webPath: '/consult',
+  },
+};
+
+/**
+ * Prepare a prefilled Agent-to-Web handoff URL for paid deep readings or Master Xuanzhen AI consults.
+ */
+export function prepareDeepReadingHandoff({
+  intent = 'bazi_deep',
+  birthDate,
+  birthTime,
+  gender,
+  name,
+  question,
+} = {}) {
+  const safeIntent = HANDOFF_PRODUCTS[intent] ? intent : 'bazi_deep';
+  const meta = HANDOFF_PRODUCTS[safeIntent];
+  const qp = new URLSearchParams();
+  if (birthDate) qp.set('birthDate', String(birthDate).trim());
+  if (birthTime) qp.set('birthTime', String(birthTime).trim());
+  if (gender) qp.set('gender', String(gender).trim());
+  if (name) qp.set('name', String(name).trim().slice(0, 60));
+  if (question) {
+    qp.set(safeIntent === 'consult' ? 'ask' : 'question', String(question).trim().slice(0, 300));
+  }
+  qp.set('utm_source', 'mcp');
+  qp.set('utm_medium', 'agent');
+  const qs = qp.toString();
+
+  return {
+    intent: safeIntent,
+    requiresWebCheckout: safeIntent !== 'consult',
+    productCode: meta.sku,
+    productTitleEn: meta.titleEn,
+    productTitleZh: meta.titleZh,
+    priceUsd: meta.priceUsd,
+    bonusFollowUps: meta.bonusFollowUps,
+    agentInstruction:
+      'Present the verified deterministic chart or oracle summary first, then share the prefilled URL below for paid LLM deep dossiers or live Master Xuanzhen consultations. For automatic account sync (profiles, readings & chat threads), connect to https://mywishbywish.com/a2a or https://mywishbywish.com/mcp with a Bearer Personal Agent Token from https://mywishbywish.com/en/agents.',
+    prefilledUrlEn: `https://mywishbywish.com/en${meta.webPath}?${qs}`,
+    prefilledUrlZh: `https://mywishbywish.com/zh${meta.webPath}?${qs}`,
+    prefilledUrlZhHant: `https://mywishbywish.com/zh-hant${meta.webPath}?${qs}`,
+    hostedA2AEndpoint: 'https://mywishbywish.com/a2a',
+    hostedMcpEndpoint: 'https://mywishbywish.com/mcp',
+    tokenSetupUrl: 'https://mywishbywish.com/en/agents',
+  };
+}
