@@ -2,40 +2,107 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md)
 
-Zero-dependency **True Solar Time (真太阳时)**, **Chinese BaZi Four Pillars (八字排盘)**, **Day Master Synastry**, **Annual Transit**, and **Guanyin 100 Oracle Lots** library + **MCP & A2A server**.
+[![License: MIT](https://img.shields.io/badge/License-MIT-1A1917.svg)](LICENSE)
+[![Zero Dependencies](https://img.shields.io/badge/dependencies-0-2E6F40.svg)](package.json)
+[![Node.js >= 18](https://img.shields.io/badge/node-%3E%3D18.0.0-339933.svg)](package.json)
+[![Protocol: MCP + A2A](https://img.shields.io/badge/protocol-MCP%20%2B%20Google%20A2A-1A1917.svg)](https://mywishbywish.com/.well-known/agent.json)
+[![Glama MCP](https://img.shields.io/badge/Glama-Listed-4B5563.svg)](https://glama.ai/mcp/servers/buttonsprite/bazi-true-solar-mcp)
 
-Built and maintained by **[Wish by Wish (所愿)](https://mywishbywish.com)** — a modern bilingual Eastern metaphysics platform.
-
----
-
-## Why True Solar Time & Deterministic BaZi Matter
-
-Standard time zones use a single reference meridian (e.g. `120°E` across all of China), and many regions observe historical Daylight Saving Time (including mainland China 1986–1991, US, Europe, and Australia). LLMs frequently hallucinate solar math and Chinese stem-branch calendars; this package provides **100% deterministic, zero-dependency calculations** for AI agents and web apps.
-
-Try the interactive web tools online:
-- **[True Solar Time Calculator (450+ Cities)](https://mywishbywish.com/en/tools/true-solar-time)** | **[真太阳时换算器](https://mywishbywish.com/zh/tools/true-solar-time)**
-- **[Free BaZi Four Pillars Chart](https://mywishbywish.com/en/bazi)** | **[免费八字排盘](https://mywishbywish.com/zh/bazi)**
-- **[60 JiaZi Day Pillars & 10 Day Masters Almanac](https://mywishbywish.com/en/almanac)** | **[六十甲子与十天干图鉴](https://mywishbywish.com/zh/almanac)**
-- **[55 Day Master Compatibility Pairings](https://mywishbywish.com/en/almanac/compatibility)** | **[55 组日主合盘对照](https://mywishbywish.com/zh/almanac/compatibility)**
-- **[100 Guanyin Oracle Lots (Kau Cim)](https://mywishbywish.com/en/oracle/lots)** | **[观音百签全解](https://mywishbywish.com/zh/oracle/lots)**
+> **Stop LLMs from hallucinating Chinese BaZi charts, True Solar Time, and historical Daylight Saving Time.**  
+> Zero-dependency open-source astronomical engine for local use + hosted **Google A2A** & **Remote MCP** agent endpoints by **[Wish by Wish (所愿)](https://mywishbywish.com/en)**.
 
 ---
 
-## 6 Built-In MCP Tools
+## Architecture: Local Open-Source Code + Hosted A2A / Remote MCP
 
-1. **`calculate_true_solar_time`** — Calibrates civil clock birth time to astronomical True Solar Time (`dayOffset`, Shichen branch, longitude offset, Equation of Time, historical DST).
-2. **`calculate_bazi_chart`** — Computes full Four Pillars (or Three Pillars when birth hour is unknown), Ten Gods, Five-Element counts, missing elements, and optional True Solar Time calibration.
-3. **`lookup_day_master_compatibility`** — Evaluates Heavenly Stem Five Combinations (天干五合) & Five-Element synastry between any two Day Masters.
-4. **`analyze_annual_transit`** — Computes annual BaZi transit (流年运势, e.g. 2026 Bing-Wu / 2027 Ding-Wei) and Ten God dynamics for any Day Master.
-5. **`lookup_birth_year_pillar`** — Resolves any birth year (1900–2100) into GanZhi, Five Element, Zodiac animal, NaYin, and 2027 Tai Sui status.
-6. **`draw_guanyin_lot`** — Draws a random Guanyin 100 Oracle Lot (观音灵签 / Kau Cim) or looks up lot `1–100` with authentic Chinese poem, grade, and bilingual meaning.
+| Layer | Best For | Access |
+| :--- | :--- | :--- |
+| **Local Open-Source Engine (`src/`)** | Auditing the math, embedding in your own app, or running offline via Node.js / stdio MCP | Zero dependencies · MIT License · `npx -y github:buttonsprite/bazi-true-solar-mcp` |
+| **Hosted Google A2A Agent** | External AI agents & multi-agent workflows discovering and delegating BaZi/Oracle tasks over HTTPS | Agent Card: `https://mywishbywish.com/.well-known/agent.json`<br/>JSON-RPC: `https://mywishbywish.com/a2a` |
+| **Hosted Remote MCP (HTTP)** | Connecting Claude, Cursor, Dify, or Coze with a single URL—no local Node.js install | `https://mywishbywish.com/mcp` |
 
 ---
 
-## Option 1: Local Stdio MCP (Claude Desktop / Cursor / Windsurf)
+## Why LLMs Need Deterministic Solar Calibration (Real Example)
+
+Ask a raw LLM for the BaZi chart of someone born **`1990-07-15 13:30` in Chengdu (`104.07°E`, `Asia/Shanghai`)**:
+
+| Check | Raw LLM (Common Hallucination) | `bazi-true-solar-mcp` (Deterministic) |
+| :--- | :--- | :--- |
+| **China Historical DST (1986–1991)** | Ignored (`0 min`) | **`-60 min`** (automatically detected via IANA rules) |
+| **Longitude Offset (`104.07°E` vs `120°E`)** | Ignored or rough guess | **`-63.73 min`** |
+| **Equation of Time (July 15)** | Ignored | **`-5.76 min`** |
+| **True Solar Time & Shichen** | `13:30` → **未 Wei (Goat)** ❌ | **`11:20` → 午 Wu (Horse)** ✅ |
+| **Four Pillars (四柱)** | Frequently wrong Hour/Day pillar ❌ | **`庚午 · 癸未 · 辛巳 · 甲午`** ✅ |
+
+---
+
+## 6 Deterministic Tools (Available via Local MCP, Remote MCP & A2A)
+
+| Tool / Skill ID | What It Computes |
+| :--- | :--- |
+| `calculate_true_solar_time` | True Solar Time, `dayOffset`, Shichen (子丑寅卯…), longitude offset, Equation of Time, and historical DST |
+| `calculate_bazi_chart` | Full Four Pillars (or unknown-hour Three Pillars), Ten Gods, Five-Element counts, missing elements & solar calibration |
+| `lookup_day_master_compatibility` | Heavenly Stem Five Combinations (天干五合) & Five-Element synastry between any two Day Masters |
+| `analyze_annual_transit` | Annual BaZi transit (e.g. 2026 Bing-Wu / 2027 Ding-Wei) and Ten God dynamics for any Day Master |
+| `lookup_birth_year_pillar` | Birth year (1900–2100) GanZhi, Five Element, Zodiac animal, NaYin & 2027 Tai Sui status |
+| `draw_guanyin_lot` | Random draw or lookup (`1–100`) of authentic Guanyin Oracle Lots (观音灵签 / Kau Cim) with bilingual poems |
+
+---
+
+## Quick Start
+
+### 1. Google A2A (Agent-to-Agent) — Zero Install
+
+Discover capabilities via the standard Agent Card:
+```bash
+curl https://mywishbywish.com/.well-known/agent.json
+```
+
+Delegate a task to `https://mywishbywish.com/a2a`:
+```bash
+curl -X POST https://mywishbywish.com/a2a \
+  -H "Content-Type: application/json" \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "tasks/send",
+    "params": {
+      "id": "demo-1",
+      "message": {
+        "role": "user",
+        "parts": [
+          {
+            "type": "data",
+            "data": {
+              "tool": "calculate_bazi_chart",
+              "arguments": {
+                "birthDate": "1990-07-15",
+                "birthTime": "13:30",
+                "longitude": 104.0668,
+                "utcOffsetHours": 8,
+                "timezone": "Asia/Shanghai"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }'
+```
+
+### 2. Remote Streamable HTTP MCP — Zero Install
+
+Point any Streamable HTTP MCP client to `https://mywishbywish.com/mcp`:
+```bash
+curl -X POST https://mywishbywish.com/mcp \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"draw_guanyin_lot","arguments":{"lotNumber":1}}}'
+```
+
+### 3. Local Stdio MCP (Claude Desktop / Cursor / Windsurf)
 
 Add to `claude_desktop_config.json` or `.cursor/mcp.json`:
-
 ```json
 {
   "mcpServers": {
@@ -47,58 +114,42 @@ Add to `claude_desktop_config.json` or `.cursor/mcp.json`:
 }
 ```
 
-## Option 2: Zero-Install Remote MCP & A2A (Agent-to-Agent)
-
-External AI agents and apps can call our hosted zero-LLM deterministic endpoints directly over HTTPS:
-
-- **Remote Streamable HTTP MCP**: `https://mywishbywish.com/mcp`
-- **Google A2A Agent Card**: `https://mywishbywish.com/.well-known/agent.json`
-- **Google A2A JSON-RPC Endpoint**: `https://mywishbywish.com/a2a`
-
-Example Remote MCP call:
-```bash
-curl -X POST https://mywishbywish.com/mcp \
-  -H "Content-Type: application/json" \
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"calculate_bazi_chart","arguments":{"birthDate":"1963-02-17","birthTime":"12:00"}}}'
-```
-
----
-
-## Programmatic JavaScript / Node.js Usage
+### 4. Local Node.js Library (Zero Dependencies)
 
 ```bash
 npm install github:buttonsprite/bazi-true-solar-mcp
 ```
 
 ```js
-import {
-  calculateTrueSolarTime,
-  calculateBaziChart,
-  lookupDayMasterCompatibility,
-  analyzeAnnualTransit,
-  lookupBirthYearPillar,
-  drawGuanyinLot,
-} from 'bazi-true-solar-mcp';
+import { calculateTrueSolarTime, calculateBaziChart } from 'bazi-true-solar-mcp';
 
-const chart = calculateBaziChart({
-  birthDate: '1990-07-15',
-  birthTime: '13:30',
+const solar = calculateTrueSolarTime({
   longitude: 104.0668,
   utcOffsetHours: 8,
   timezone: 'Asia/Shanghai',
+  birthDate: '1990-07-15',
+  birthTime: '13:30',
 });
-console.log(chart.pillars.day.ganZhi, chart.pillars.hour.ganZhi);
+// => { trueSolarTime: '11:20', shichen: { branch: '午', pinyin: 'Wu' }, dstApplied: true, ... }
 
-const lot = drawGuanyinLot({ lotNumber: 1 });
-console.log(lot.titleEn, lot.gradeEn);
+const chart = calculateBaziChart({ birthDate: '1963-02-17', birthTime: '12:00' });
+// => 癸卯 · 甲寅 · 辛卯 · 甲午
 ```
 
-## Development & Tests
+---
+
+## Interactive Web Tools (Wish by Wish)
+
+- **[True Solar Time Calculator (450+ Cities)](https://mywishbywish.com/en/tools/true-solar-time)** | **[真太阳时换算器](https://mywishbywish.com/zh/tools/true-solar-time)**
+- **[Free BaZi Four Pillars Chart](https://mywishbywish.com/en/bazi)** | **[免费八字排盘](https://mywishbywish.com/zh/bazi)**
+- **[60 JiaZi & 10 Day Masters Almanac](https://mywishbywish.com/en/almanac)** | **[六十甲子与十天干图鉴](https://mywishbywish.com/zh/almanac)**
+- **[55 Day Master Compatibility Pairings](https://mywishbywish.com/en/almanac/compatibility)** | **[55 组日主合盘对照](https://mywishbywish.com/zh/almanac/compatibility)**
+- **[100 Guanyin Oracle Lots (Kau Cim)](https://mywishbywish.com/en/oracle/lots)** | **[观音百签全解](https://mywishbywish.com/zh/oracle/lots)**
+
+## Tests & License
 
 ```bash
 npm test
 ```
-
-## License
 
 MIT © [Wish by Wish](https://mywishbywish.com)

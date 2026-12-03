@@ -2,67 +2,81 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md)
 
-零依賴的**真太陽時（True Solar Time）**、**八字四柱排盤**、**十天干合盤**、**流年運勢**與**觀音百籤**開源演算法庫，內建 **MCP** 與 **A2A（Agent-to-Agent）** 協議支援。
+[![License: MIT](https://img.shields.io/badge/License-MIT-1A1917.svg)](LICENSE)
+[![Zero Dependencies](https://img.shields.io/badge/dependencies-0-2E6F40.svg)](package.json)
+[![Node.js >= 18](https://img.shields.io/badge/node-%3E%3D18.0.0-339933.svg)](package.json)
+[![Protocol: MCP + A2A](https://img.shields.io/badge/protocol-MCP%20%2B%20Google%20A2A-1A1917.svg)](https://mywishbywish.com/.well-known/agent.json)
+[![Glama MCP](https://img.shields.io/badge/Glama-Listed-4B5563.svg)](https://glama.ai/mcp/servers/buttonsprite/bazi-true-solar-mcp)
 
-由現代雙語東方命理平台 **[所願 Wish by Wish](https://mywishbywish.com/zh)** 開源並維護。
-
----
-
-## 為什麼需要確定性真太陽時與排盤引擎？
-
-大型語言模型直接推算干支曆法、節氣換月、經度時差與歷史日光節約時間時極易產生幻覺。本倉庫提供 **100% 確定性、零外部依賴**的排盤與校準工具，供 Claude、Cursor、Windsurf 及各類 AI Agent 直接呼叫。
-
-線上體驗完整互動產品：
-- **[真太陽時線上換算器（涵蓋全球 450+ 城市）](https://mywishbywish.com/zh/tools/true-solar-time)**
-- **[免費真太陽時八字排盤](https://mywishbywish.com/zh/bazi)**
-- **[六十甲子與十天干圖鑑](https://mywishbywish.com/zh/almanac)**
-- **[55 組十天干日主合盤對照](https://mywishbywish.com/zh/almanac/compatibility)**
-- **[觀音百籤全解與線上求籤](https://mywishbywish.com/zh/oracle/lots)**
+> **解決大型語言模型排八字時亂算干支、忽略經度差與歷史日光節約時間（夏令時）的問題。**  
+> **本地可算的真太陽時與曆法原始碼全面 MIT 零依賴開源；同時提供免安裝的雲端 Google A2A 與 Remote MCP 端點，供外部 AI Agent 與第三方產品直接呼叫。**  
+> 由現代雙語東方命理平台 **[所願 Wish by Wish](https://mywishbywish.com/zh-hant)** 開源並維護。
 
 ---
 
-## 內建 6 大 MCP 工具
+## 兩層架構：本地開源演算法 + 雲端 A2A / Remote MCP
 
-1. **`calculate_true_solar_time`** — 真太陽時校準（經度差 + 均時差 + 歷史日光節約時間 + 十二時辰與跨日偏移）。
-2. **`calculate_bazi_chart`** — 完整八字四柱排盤（支援未知時辰三柱模式），回傳四柱干支、十神、五行分佈、缺行提示與真太陽時校準結果。
-3. **`lookup_day_master_compatibility`** — 雙人日主合盤關係查詢（天干五合／五行生剋 + 雙語指南連結）。
-4. **`analyze_annual_transit`** — 流年運勢速查（如 2026 丙午／2027 丁未），計算當年干支與日主的十神關係。
-5. **`lookup_birth_year_pillar`** — 出生年份干支、五行、生肖、納音與 2027 年犯太歲狀態速查。
-6. **`draw_guanyin_lot`** — 觀音百籤隨機抽籤或按籤號（1–100）查籤詩、吉凶與雙語核心解義。
+| 層級 | 適用場景 | 接入方式 |
+| :--- | :--- | :--- |
+| **本地零依賴開源原始碼（`src/`）** | 真太陽時校準、八字四柱等本地即可確定性計算的演算法，開放原始碼供審計、嵌入專案或離線 stdio MCP 執行 | 零依賴 · MIT 授權 · `npx -y github:buttonsprite/bazi-true-solar-mcp` |
+| **雲端 Google A2A Agent** | 供外部多 Agent 系統與第三方產品透過 HTTPS 自動發現並委派排盤、合盤與求籤任務 | Agent Card：`https://mywishbywish.com/.well-known/agent.json`<br/>JSON-RPC：`https://mywishbywish.com/a2a` |
+| **雲端 Remote MCP（HTTP）** | 無需本地安裝 Node.js，填入 URL 即可在 Claude / Cursor / Dify / Coze 直接連線 | `https://mywishbywish.com/mcp` |
 
 ---
 
-## 方式一：本地 Stdio MCP（Claude Desktop / Cursor / Windsurf）
+## 為什麼需要確定性真太陽時校準？（實測對比）
 
-在 `claude_desktop_config.json` 或 `.cursor/mcp.json` 中加入：
+以 **「1990-07-15 13:30 成都（104.07°E）出生」** 為例：
 
-```json
-{
-  "mcpServers": {
-    "bazi-true-solar": {
-      "command": "npx",
-      "args": ["-y", "github:buttonsprite/bazi-true-solar-mcp"]
+| 校驗項目 | 裸大模型常見幻覺 | `bazi-true-solar-mcp`（確定性引擎） |
+| :--- | :--- | :--- |
+| **歷史日光節約時間（夏令時）** | 忽略（`0 分鐘`） | **`-60 分鐘`**（內建 IANA 歷史規則自動辨識） |
+| **經度時差（104.07°E vs 120°E）** | 忽略或粗略估算 | **`-63.73 分鐘`** |
+| **當日均時差（Equation of Time）** | 忽略 | **`-5.76 分鐘`** |
+| **真太陽時與時辰** | `13:30` → **未時** ❌ | **`11:20` → 午時** ✅ |
+| **四柱八字** | 時柱／日柱高頻錯位 ❌ | **`庚午 · 癸未 · 辛巳 · 甲午`** ✅ |
+
+---
+
+## 內建 6 大確定性工具
+
+1. **`calculate_true_solar_time`** — 真太陽時校準（經度差 + 均時差 + 歷史日光節約時間 + 十二時辰）。
+2. **`calculate_bazi_chart`** — 完整八字四柱排盤（支援未知時辰三柱模式）、十神、五行分佈與缺行提示。
+3. **`lookup_day_master_compatibility`** — 雙人十天干日主合盤（天干五合／五行生剋）。
+4. **`analyze_annual_transit`** — 流年運勢速查（2026 丙午／2027 丁未）與日主十神關係。
+5. **`lookup_birth_year_pillar`** — 出生年份干支、五行、生肖、納音與 2027 犯太歲狀態。
+6. **`draw_guanyin_lot`** — 觀音百籤隨機抽籤或按籤號（1–100）查籤詩與雙語核心解義。
+
+---
+
+## 快速接入
+
+- **Google A2A Agent Card**：`https://mywishbywish.com/.well-known/agent.json`
+- **Google A2A JSON-RPC**：`https://mywishbywish.com/a2a`
+- **Remote Streamable HTTP MCP**：`https://mywishbywish.com/mcp`
+- **本地 Stdio MCP**（`claude_desktop_config.json` / `.cursor/mcp.json`）：
+  ```json
+  {
+    "mcpServers": {
+      "bazi-true-solar": {
+        "command": "npx",
+        "args": ["-y", "github:buttonsprite/bazi-true-solar-mcp"]
+      }
     }
   }
-}
-```
+  ```
 
-## 方式二：免安裝雲端 Remote MCP & A2A（供第三方產品／Agent 直接呼叫）
+## 線上體驗完整互動工具
 
-無需本地安裝 Node.js，任何外部 Agent 或應用程式均可透過 HTTPS 直接發現並呼叫所願的確定性引擎：
+- **[真太陽時線上換算器（450+ 城市）](https://mywishbywish.com/zh-hant/tools/true-solar-time)**
+- **[免費真太陽時八字排盤](https://mywishbywish.com/zh-hant/bazi)**
+- **[六十甲子與十天干圖鑑](https://mywishbywish.com/zh-hant/almanac)**
+- **[觀音百籤全解與線上求籤](https://mywishbywish.com/zh-hant/oracle/lots)**
 
-- **Remote Streamable HTTP MCP**：`https://mywishbywish.com/mcp`
-- **Google A2A Agent Card**：`https://mywishbywish.com/.well-known/agent.json`
-- **Google A2A JSON-RPC 端點**：`https://mywishbywish.com/a2a`
-
----
-
-## 執行測試
+## 執行測試與開源授權
 
 ```bash
 npm test
 ```
 
-## 開源授權
-
-MIT © [所願 Wish by Wish](https://mywishbywish.com/zh)
+MIT © [所願 Wish by Wish](https://mywishbywish.com/zh-hant)
